@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-content">
+            <h2>Medical Portal</h2>
+            <div class="nav-right">
+                <span>Welcome, Dr. {{ session.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header-section">
+            <h1>Patient Management</h1>
+            <a href="{{ url_for('add_patient') }}" class="btn btn-primary">+ Add New Patient</a>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="filter-section">
+            <form method="GET" action="{{ url_for('patients') }}" class="filter-form">
+                <input type="text" name="search" placeholder="Search by name, email, or disease..." 
+                       value="{{ request.args.get('search', '') }}">
+                
+                <select name="recovery">
+                    <option value="">All Recovery Status</option>
+                    <option value="Critical" {% if request.args.get('recovery') == 'Critical' %}selected{% endif %}>Critical</option>
+                    <option value="Under Treatment" {% if request.args.get('recovery') == 'Under Treatment' %}selected{% endif %}>Under Treatment</option>
+                    <option value="Recovering" {% if request.args.get('recovery') == 'Recovering' %}selected{% endif %}>Recovering</option>
+                    <option value="Recovered" {% if request.args.get('recovery') == 'Recovered' %}selected{% endif %}>Recovered</option>
+                </select>
+                
+                <button type="submit" class="btn btn-secondary">Filter</button>
+                <a href="{{ url_for('patients') }}" class="btn btn-outline">Clear</a>
+            </form>
+        </div>
+        
+        <div class="table-container">
+            <table class="patient-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Disease</th>
+                        <th>Recovery Status</th>
+                        <th>Notes</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if patients %}
+                        {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient.name }}</td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.disease }}</td>
+                            <td>
+                                <span class="status-badge status-{{ patient.recovery_status.lower().replace(' ', '-') }}">
+                                    {{ patient.recovery_status }}
+                                </span>
+                            </td>
+                            <td>{{ patient.notes[:50] }}{% if patient.notes|length > 50 %}...{% endif %}</td>
+                            <td>{{ patient.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td class="action-buttons">
+                                <a href="{{ url_for('edit_patient', id=patient.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                                <a href="{{ url_for('delete_patient', id=patient.id) }}" 
+                                   class="btn btn-sm btn-delete" 
+                                   onclick="return confirm('Are you sure you want to delete this patient?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center">No patients found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if patient %}Edit{% else %}Add{% endif %} Patient</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-content">
+            <h2>Medical Portal</h2>
+            <div class="nav-right">
+                <a href="{{ url_for('patients') }}" class="btn btn-secondary">Back to Patients</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="form-box" style="max-width: 700px;">
+            <h1>{% if patient %}Edit{% else %}Add New{% endif %} Patient</h1>
+            
+            <form method="POST">
+                <div class="form-group">
+                    <label for="name">Patient Name *</label>
+                    <input type="text" id="name" name="name" 
+                           value="{% if patient %}{{ patient.name }}{% endif %}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" 
+                           value="{% if patient %}{{ patient.email }}{% endif %}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="disease">Disease/Condition *</label>
+                    <input type="text" id="disease" name="disease" 
+                           value="{% if patient %}{{ patient.disease }}{% endif %}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="recovery_status">Recovery Status *</label>
+                    <select id="recovery_status" name="recovery_status" required>
+                        <option value="">Select Status</option>
+                        <option value="Critical" {% if patient and patient.recovery_status == 'Critical' %}selected{% endif %}>Critical</option>
+                        <option value="Under Treatment" {% if patient and patient.recovery_status == 'Under Treatment' %}selected{% endif %}>Under Treatment</option>
+                        <option value="Recovering" {% if patient and patient.recovery_status == 'Recovering' %}selected{% endif %}>Recovering</option>
+                        <option value="Recovered" {% if patient and patient.recovery_status == 'Recovered' %}selected{% endif %}>Recovered</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Additional Notes</label>
+                    <textarea id="notes" name="notes" rows="5">{% if patient %}{{ patient.notes }}{% endif %}</textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        {% if patient %}Update{% else %}Add{% endif %} Patient
+                    </button>
+                    <a href="{{ url_for('patients') }}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
